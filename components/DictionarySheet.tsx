@@ -2,7 +2,17 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { db } from '../lib/db';
-import { getLemmas } from '../lib/lemmatizer';
+import type { LemmatizedCandidate } from '../lib/lemmatizer';
+
+let lemmatizerModulePromise: Promise<typeof import('../lib/lemmatizer')> | null = null;
+const loadGetLemmas = async (word: string): Promise<LemmatizedCandidate[]> => {
+  if (!/[a-zA-Z]/.test(word)) return [];
+  if (!lemmatizerModulePromise) {
+    lemmatizerModulePromise = import('../lib/lemmatizer');
+  }
+  const mod = await lemmatizerModulePromise;
+  return mod.getLemmas(word);
+};
 
 interface LemmaInfo {
   originalWord: string;
@@ -158,9 +168,11 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
         if (!isMounted) return;
 
         let currentLemmaInfo: LemmaInfo | null = null;
-        const lemmas = getLemmas(trimmed);
+        let lemmas: LemmatizedCandidate[] = [];
 
-        if (!result && lemmas.length > 0) {
+        if (!result) {
+          lemmas = await loadGetLemmas(trimmed);
+          if (!isMounted) return;
           for (const cand of lemmas) {
             const candRes = await db.dictionary.where('word').equals(cand.lemma.toLowerCase()).first() ||
               await db.dictionary.where('word').equals(cand.lemma).first();
@@ -729,7 +741,7 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
             onClick={async () => {
               const trimmed = searchWord.trim();
               if (!trimmed) return;
-              const lemmas = typeof window !== 'undefined' ? (window as any).lemmatizeWord?.(trimmed) || [] : [];
+              const lemmas = await loadGetLemmas(trimmed);
               await fetchFreeDict(trimmed, lemmas, undefined, true);
               setTimeout(() => heightRef.current && setSheetHeight(90), 100);
             }}
@@ -747,7 +759,7 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
             onClick={async () => {
               const trimmed = searchWord.trim();
               if (!trimmed) return;
-              const lemmas = typeof window !== 'undefined' ? (window as any).lemmatizeWord?.(trimmed) || [] : [];
+              const lemmas = await loadGetLemmas(trimmed);
               await fetchWikipedia(trimmed, lemmas, undefined, true);
               setTimeout(() => heightRef.current && setSheetHeight(90), 100);
             }}

@@ -1,12 +1,15 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import TopAppBar from '../components/TopAppBar';
 import CameraViewfinder from '../components/CameraViewfinder';
 import DictionarySheet from '../components/DictionarySheet';
-import SettingsModal from '../components/SettingsModal';
-import AboutModal from '../components/AboutModal';
-import HistoryModal, { HistoryItem } from '../components/HistoryModal';
+import type { HistoryItem } from '../components/HistoryModal';
+
+const SettingsModal = dynamic(() => import('../components/SettingsModal'), { ssr: false });
+const AboutModal = dynamic(() => import('../components/AboutModal'), { ssr: false });
+const HistoryModal = dynamic(() => import('../components/HistoryModal'), { ssr: false });
 
 export default function Home() {
   const [globalOCRText, setGlobalOCRText] = useState('');

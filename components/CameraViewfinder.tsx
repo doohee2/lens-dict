@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
-import Tesseract from 'tesseract.js';
 
 /**
  * [동기식 Blob 변환]
@@ -272,6 +271,8 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
         
         // Tesseract OCR — 영단어 검색에 최적화된 문자 허용 목록
         // 불필요한 특수문자(괄호, 수학기호 등)를 제거하여 후보 문자군을 축소 → 오인식 확률 감소
+        const tesseractMod = await import('tesseract.js');
+        const Tesseract = tesseractMod.default ?? tesseractMod;
         const worker = await Tesseract.createWorker('eng');
         await worker.setParameters({
           tessedit_char_whitelist: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '-.,",

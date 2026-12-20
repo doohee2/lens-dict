@@ -5,6 +5,7 @@
   src: url('/fonts/RIDIBatang.woff') format('woff');
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 
 @theme {
@@ -72,14 +73,14 @@
   --spacing-gutter: 16px;
   --spacing-touch-min: 48px;
 
-  --font-label-xl: Inter, sans-serif;
-  --font-label-md: Inter, sans-serif;
-  --font-headline-md: Inter, sans-serif;
-  --font-display-lg: Inter, sans-serif;
-  --font-display-mobile: Inter, sans-serif;
-  --font-body-lg: Inter, sans-serif;
-  --font-body-md: Inter, sans-serif;
-  --font-sans: Inter, sans-serif;
+  --font-label-xl: var(--font-inter), system-ui, sans-serif;
+  --font-label-md: var(--font-inter), system-ui, sans-serif;
+  --font-headline-md: var(--font-inter), system-ui, sans-serif;
+  --font-display-lg: var(--font-inter), system-ui, sans-serif;
+  --font-display-mobile: var(--font-inter), system-ui, sans-serif;
+  --font-body-lg: var(--font-inter), system-ui, sans-serif;
+  --font-body-md: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 
   --text-label-xl: 18px;
   --text-label-md: 14px;
