@@ -507,39 +507,50 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
             searchInputRef.current?.focus();
           }}
         >
-          <div className="flex flex-col justify-start items-start text-left min-w-max pb-4 pr-4">
-            {lines.map((line, i) => (
-              <p
-                key={i}
-                className="mb-2 font-[family-name:RIDIBatang] font-extrabold tracking-tight text-on-surface leading-snug whitespace-nowrap"
-                style={{ fontSize: dynamicFontSize }}
-              >
-                {line.split(' ').map((word, j) => {
-                  let cleanWord = '';
-                  if (/[가-힣]/.test(word)) {
-                     cleanWord = word.replace(/^[.,!?()[\]{}"'“”‘’<>\-=_+*/&^%$#@~`|\\]+/, '').replace(/[.,!?()[\]{}"'“”‘’<>\-=_+*/&^%$#@~`|\\]+$/, '');
-                  } else {
-                     cleanWord = word.replace(/[^a-zA-Z0-9-]/g, '');
-                  }
-                  return (
-                    <span
-                      key={j}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (cleanWord) {
-                          setIsTyping(false);
-                          setSearchWord(cleanWord);
-                        }
-                      }}
-                      className="cursor-pointer hover:bg-primary-container hover:text-on-primary-container rounded px-1 transition-colors active:bg-primary-fixed"
-                    >
-                      {word}{' '}
-                    </span>
-                  );
-                })}
+          {text.trim().length === 0 ? (
+            <div className="min-h-full w-full flex flex-col items-center justify-center gap-2 py-4 text-on-surface-variant/70 select-none cursor-pointer">
+              <span className="material-symbols-outlined text-[44px] opacity-60">
+                touch_app
+              </span>
+              <p className="text-sm font-medium">
+                터치하여 키보드 입력
               </p>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="flex flex-col justify-start items-start text-left min-w-max pb-4 pr-4">
+              {lines.map((line, i) => (
+                <p
+                  key={i}
+                  className="mb-2 font-[family-name:RIDIBatang] font-extrabold tracking-tight text-on-surface leading-snug whitespace-nowrap"
+                  style={{ fontSize: dynamicFontSize }}
+                >
+                  {line.split(' ').map((word, j) => {
+                    let cleanWord = '';
+                    if (/[가-힣]/.test(word)) {
+                       cleanWord = word.replace(/^[.,!?()[\]{}"'“”‘’<>\-=_+*/&^%$#@~`|\\]+/, '').replace(/[.,!?()[\]{}"'“”‘’<>\-=_+*/&^%$#@~`|\\]+$/, '');
+                    } else {
+                       cleanWord = word.replace(/[^a-zA-Z0-9-]/g, '');
+                    }
+                    return (
+                      <span
+                        key={j}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (cleanWord) {
+                            setIsTyping(false);
+                            setSearchWord(cleanWord);
+                          }
+                        }}
+                        className="cursor-pointer hover:bg-primary-container hover:text-on-primary-container rounded px-1 transition-colors active:bg-primary-fixed"
+                      >
+                        {word}{' '}
+                      </span>
+                    );
+                  })}
+                </p>
+              ))}
+            </div>
+          )}
         </div>
         {useGeminiTranslate && geminiApiKey && (
           <div className="pt-3 border-t border-outline-variant mt-1 flex justify-end shrink-0">

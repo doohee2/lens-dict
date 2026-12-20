@@ -45,7 +45,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&icon_names=auto_fix,camera,camera_enhance,close,cloud_off,content_paste,dark_mode,database,delete,download,history,key,light_mode,menu_book,open_in_new,photo_camera,photo_library,public,refresh,search,settings,star,sync,system_update,translate,volume_up&display=block"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&icon_names=auto_fix,camera,camera_enhance,close,cloud_off,content_paste,dark_mode,database,delete,download,history,key,light_mode,menu_book,open_in_new,photo_camera,photo_library,public,refresh,search,settings,star,sync,system_update,touch_app,translate,volume_up&display=block"
           rel="stylesheet"
         />
         <script
