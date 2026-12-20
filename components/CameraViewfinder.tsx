@@ -41,13 +41,24 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
   const [isScanning, setIsScanning] = useState(false);
   const [ocrEngine, setOcrEngine] = useState<'tesseract' | 'google' | null>(null);
   const [isFrozen, setIsFrozen] = useState(false);
-  const [croppedImageUrl, setCroppedImageUrl] = useState<string | null>(null);
-  const [fullFrameImageUrl, setFullFrameImageUrl] = useState<string | null>(null);
+  const [hasCapturedImage, setHasCapturedImage] = useState<boolean>(false);
+  const fullCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const croppedCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fullFrameImageUrlRef = useRef<string | null>(null);
+  const croppedImageUrlRef = useRef<string | null>(null);
   const [saveModalData, setSaveModalData] = useState<{ url: string; title: string; subtitle: string } | null>(null);
   const [focusPoint, setFocusPoint] = useState<{ x: number; y: number; key: number } | null>(null);
   const focusTimerRef = useRef<NodeJS.Timeout | null>(null);
   const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isLongPressRef = useRef<boolean>(false);
+
+  const clearCapturedImages = () => {
+    fullCanvasRef.current = null;
+    croppedCanvasRef.current = null;
+    fullFrameImageUrlRef.current = null;
+    croppedImageUrlRef.current = null;
+    setHasCapturedImage(false);
+  };
 
   const startCamera = async () => {
     try {
@@ -91,8 +102,7 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
         videoRef.current.play();
         setHasPermission(true);
         setIsFrozen(false);
-        setCroppedImageUrl(null);
-        setFullFrameImageUrl(null);
+        clearCapturedImages();
         setSaveModalData(null);
       }
     } catch (err: any) {
@@ -152,24 +162,30 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
       const nativeCropW = Math.min(Math.round(cropWidth / scale), video.videoWidth - nativeCropX);
       const nativeCropH = Math.min(Math.round(cropHeight / scale), video.videoHeight - nativeCropY);
       
-      // (1) Draw full video frame at native resolution (4K / FHD) and store for Full-Frame saving
+      // (1) Draw full video frame at native resolution (4K / FHD) and keep canvas for lazy saving
       const fullCanvas = document.createElement('canvas');
       fullCanvas.width = video.videoWidth;
       fullCanvas.height = video.videoHeight;
       const fullCtx = fullCanvas.getContext('2d');
       if (!fullCtx) return;
       fullCtx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-      setFullFrameImageUrl(fullCanvas.toDataURL('image/png'));
+      fullCanvasRef.current = fullCanvas;
+      fullFrameImageUrlRef.current = null;
 
-      // (2) Extract original color crop at Native Resolution for Crop image saving
-      const rawImageData = fullCtx.getImageData(nativeCropX, nativeCropY, nativeCropW, nativeCropH);
+      // (2) Extract original color crop at Native Resolution via GPU drawImage and keep canvas for lazy saving
       const colorCropCanvas = document.createElement('canvas');
       colorCropCanvas.width = nativeCropW;
       colorCropCanvas.height = nativeCropH;
       const colorCropCtx = colorCropCanvas.getContext('2d');
       if (!colorCropCtx) return;
-      colorCropCtx.putImageData(rawImageData, 0, 0);
-      setCroppedImageUrl(colorCropCanvas.toDataURL('image/png'));
+      colorCropCtx.drawImage(
+        fullCanvas,
+        nativeCropX, nativeCropY, nativeCropW, nativeCropH,
+        0, 0, nativeCropW, nativeCropH
+      );
+      croppedCanvasRef.current = colorCropCanvas;
+      croppedImageUrlRef.current = null;
+      setHasCapturedImage(true);
 
       // (3) OCR 전용 가로 1600px 스케일링 (1600px 초과 시 다운스케일링, 미만 시 1600px 업스케일링)
       const targetOcrWidth = 1600;
@@ -294,12 +310,14 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
         alert('텍스트를 인식하지 못했습니다. 밝은 곳에서 초점을 맞춰 다시 촬영해주세요.');
         if (videoRef.current) videoRef.current.play();
         setIsFrozen(false);
+        clearCapturedImages();
       }
     } catch (e) {
       console.error('OCR Error:', e);
       // If error, unfreeze automatically
       if (videoRef.current) videoRef.current.play();
       setIsFrozen(false);
+      clearCapturedImages();
       alert(`OCR 오류가 발생했습니다: ${e instanceof Error ? e.message : '알 수 없는 오류'}`);
     } finally {
       setIsScanning(false);
@@ -312,8 +330,7 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
       videoRef.current.play().catch(() => {});
     }
     setIsFrozen(false);
-    setCroppedImageUrl(null);
-    setFullFrameImageUrl(null);
+    clearCapturedImages();
     setSaveModalData(null);
     if (onTextScanned) onTextScanned('');
   };
@@ -325,8 +342,17 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
   }, [resetCameraSignal]);
 
   const saveImage = async (isFullFrame: boolean) => {
-    const targetUrl = isFullFrame ? fullFrameImageUrl : croppedImageUrl;
-    if (!targetUrl) return;
+    let targetUrl = isFullFrame ? fullFrameImageUrlRef.current : croppedImageUrlRef.current;
+    if (!targetUrl) {
+      const targetCanvas = isFullFrame ? fullCanvasRef.current : croppedCanvasRef.current;
+      if (!targetCanvas) return;
+      targetUrl = targetCanvas.toDataURL('image/png');
+      if (isFullFrame) {
+        fullFrameImageUrlRef.current = targetUrl;
+      } else {
+        croppedImageUrlRef.current = targetUrl;
+      }
+    }
     
     const now = new Date();
     const pad = (n: number) => n.toString().padStart(2, '0');
@@ -627,7 +653,7 @@ export default function CameraViewfinder({ onTextScanned, resetCameraSignal, onS
               onPointerLeave={handleSavePointerCancel}
               onPointerCancel={handleSavePointerCancel}
               onContextMenu={(e) => e.preventDefault()}
-              disabled={!croppedImageUrl}
+              disabled={!hasCapturedImage}
               className="w-16 h-16 md:w-20 md:h-20 rounded-full border-[4px] border-primary-container bg-surface-container-highest flex items-center justify-center shadow-[0_0_20px_rgba(3,199,90,0.25)] hover:scale-105 active:scale-95 transition-all duration-100 group flex-shrink-0 disabled:opacity-40 disabled:pointer-events-none select-none touch-none"
               title="짧게 탭: 녹색 크롭 영역 저장 | 길게 꾹 누르기: 4K/고해상도 전체 원본 저장"
             >
