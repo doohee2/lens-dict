@@ -45,6 +45,9 @@ export default function AboutModal({ onClose }: Props) {
             <circle cx="16" cy="12" r="5" className="fill-[#03c75a] transition-colors duration-300"/>
             <text x="105" y="45" fontWeight="700" fontSize="42" letterSpacing="-0.02em" className="fill-current text-on-surface transition-colors duration-300">Dictionary</text>
           </svg>
+          <span className="text-xs font-semibold text-primary-fixed-dim bg-primary-container/10 px-2.5 py-0.5 rounded-full">
+            {APP_INFO.version}
+          </span>
         </div>
         
         {/* Description */}

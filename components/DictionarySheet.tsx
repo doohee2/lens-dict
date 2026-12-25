@@ -622,7 +622,7 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
                     if ('speechSynthesis' in window) {
                       window.speechSynthesis.cancel();
                       const utterance = new SpeechSynthesisUtterance(searchWord);
-                      utterance.lang = 'en-US';
+                      utterance.lang = /[가-힣]/.test(searchWord) ? 'ko-KR' : 'en-US';
                       window.speechSynthesis.speak(utterance);
                     }
                   }}
@@ -754,7 +754,10 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
               if (!trimmed) return;
               const lemmas = await loadGetLemmas(trimmed);
               await fetchFreeDict(trimmed, lemmas, undefined, true);
-              setTimeout(() => heightRef.current && setSheetHeight(90), 100);
+              setTimeout(() => {
+                heightRef.current = 90;
+                setSheetHeight(90);
+              }, 100);
             }}
             disabled={manualSearchLoading !== null}
             className="flex-1 inline-flex items-center justify-center h-12 px-2 bg-amber-50 text-amber-700 border border-amber-200 font-semibold text-sm rounded-xl gap-1.5 hover:bg-amber-100 transition-colors shadow-sm disabled:opacity-50"
@@ -772,7 +775,10 @@ export default function DictionarySheet({ scannedTextBlock, onClearScannedText, 
               if (!trimmed) return;
               const lemmas = await loadGetLemmas(trimmed);
               await fetchWikipedia(trimmed, lemmas, undefined, true);
-              setTimeout(() => heightRef.current && setSheetHeight(90), 100);
+              setTimeout(() => {
+                heightRef.current = 90;
+                setSheetHeight(90);
+              }, 100);
             }}
             disabled={manualSearchLoading !== null}
             className="flex-1 inline-flex items-center justify-center h-12 px-2 bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-sm rounded-xl gap-1.5 hover:bg-blue-100 transition-colors shadow-sm disabled:opacity-50"
