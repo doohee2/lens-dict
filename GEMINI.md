@@ -1,7 +1,7 @@
-# Lens Dictionary (단어 찾기 돋보기 앱) — v2.6.12.25
+# Lens Dictionary (단어 찾기 돋보기 앱) — v2.6.12.28
 
 ## 📌 프로그램 개요 (Overview)
-**Lens Dictionary** (`v2.6.12.25`)는 모바일 브라우저 카메라를 이용해 책, 문서, 인쇄물의 외국어 및 한국어 텍스트를 실시간으로 스캔하고, **오프라인 상태**에서도 즉시 단어의 뜻풀이와 발음 기호를 확인할 수 있는 **Offline-first PWA(Progressive Web App)** 입니다.
+**Lens Dictionary** (`v2.6.12.28`)는 모바일 브라우저 카메라를 이용해 책, 문서, 인쇄물의 외국어 및 한국어 텍스트를 실시간으로 스캔하고, **오프라인 상태**에서도 즉시 단어의 뜻풀이와 발음 기호를 확인할 수 있는 **Offline-first PWA(Progressive Web App)** 입니다.
 
 100MB 이상의 StarDict 오픈소스 사전을 브라우저 내부 백그라운드 워커에서 무손실 파싱·적재하여 비행기 탑승 모드나 네트워크 단절 환경에서도 0초대의 초고속 검색 환경을 제공합니다. 또한 로컬 사전에 없는 단어는 **글로벌 오픈 영어 사전(Free Dictionary API)**, **다국어 위키피디아(Wikipedia)**, **네이버 영어 사전**으로 이어지는 다단 하이브리드 검색을 지원하며, **Google Cloud Vision OCR** 및 **Google Gemini AI 문단 번역**까지 연동된 올인원 스마트 어학 학습 도구입니다.
 
@@ -10,7 +10,7 @@
 ## 🛠 사용 기술 스택 및 개발 프레임워크 (Tech Stack & Architecture)
 
 - **Core Framework**: Next.js 16 (App Router, React 19, Webpack 번들러, `next/dynamic` 모달 코드 스플리팅)
-- **Styling & Design System**: Tailwind CSS v4, Lumen Vision 디자인 시스템, `Inter`(`next/font/google`) + `RIDIBatang`(리디바탕) 로컬 웹폰트 내장, Material Symbols Outlined 27개 아이콘 서브셋팅
+- **Styling & Design System**: Tailwind CSS v4, Lumen Vision 디자인 시스템, `Inter`(`next/font/google`) + `RIDIBatang`(리디바탕) 로컬 웹폰트 내장, Material Symbols Outlined 29개 아이콘 서브셋팅
 - **Offline Storage & Database**: Dexie.js 4 (IndexedDB Wrapper), LocalStorage (사용자 설정, 테마, 시트 높이 및 히스토리 관리)
 - **Service Worker & PWA**: Serwist (`@serwist/next`), Web App Manifest (PWA 지원, 홈 화면 바로가기)
 - **OCR Engine (Dual Pipeline)**:
@@ -40,7 +40,7 @@ lens-dict/
 │   ├── page.tsx            # 메인 대시보드 (카메라, 사전 바텀시트, 동적 로딩 모달 조립 및 전역 상태 관리)
 │   └── sw.ts               # Serwist 기반 PWA 서비스 워커 및 다단 런타임 캐싱 정책 정의
 ├── components/
-│   ├── AboutModal.tsx      # 앱 안내 모달, 버전 배지(v2.6.12.25), 캐시 초기화/최신 업데이트 버튼, 개인정보처리방침 링크
+│   ├── AboutModal.tsx      # 앱 안내 모달, 버전 배지(v2.6.12.28), 캐시 초기화/최신 업데이트 버튼, 개인정보처리방침 링크
 │   ├── BottomNavBar.tsx    # 미사용 모바일 하단 네비게이션 바 스캐폴드
 │   ├── CameraViewfinder.tsx# WebRTC 카메라 뷰파인더, Tap-to-Focus, 듀얼 사진 저장, Otsu 이진화 OCR 전처리
 │   ├── DictionarySheet.tsx # 하단 사전 검색 바텀시트, 텍스트 블록/빈 영역 터치 안내 UI, Gemini 번역, 한/영 TTS, 다단 폴백
@@ -48,7 +48,7 @@ lens-dict/
 │   ├── SettingsModal.tsx   # StarDict 파일 업로드/관리, API 키 설정, 폴백/시작 옵션 (보안 캐시 파기 핸들러 내장)
 │   └── TopAppBar.tsx       # 모바일 상단 앱바, 수동 다크 모드 토글, 네트워크 상태 감지 인디케이터
 ├── lib/
-│   ├── appInfo.ts          # 앱 타이틀, 버전(v2.6.12.25), 설명 및 푸터 메타데이터
+│   ├── appInfo.ts          # 앱 타이틀, 버전(v2.6.12.28), 설명 및 푸터 메타데이터
 │   ├── db.ts               # Dexie.js 스키마 정의 (사전 표제어 및 발음기호 이미지 테이블)
 │   ├── dictParser.worker.ts# 대용량 StarDict 파싱 및 청크(Chunk) 단위 IndexedDB 벌크 적재 워커
 │   ├── lemmatizer.ts       # wink-lemmatizer 기반 영단어(동사·명사·형용사) 원형 복원 유틸리티
@@ -190,12 +190,12 @@ lens-dict/
 - **스크립트·저장소 위생화**: `scripts/` 내 로컬 PC 절대 경로를 상대 경로로 치환했고, 대용량 상용 사전 파일(`stardict/*.zip`)은 `.gitignore` 처리하여 Git 원격 저장소 추적을 제외했습니다.
 
 ### 16. PWA 오프라인 폰트·번들 최적화 및 정밀 캐싱 (Serwist)
-- 본문 가독성을 위한 '리디바탕(`RIDIBatang.woff`)'을 `public/fonts/`에 내장해 오프라인 렌더링을 보장하며, UI 폰트는 `next/font/google`(`Inter`), 아이콘은 Material Symbols Outlined 27개 서브셋(`icon_names=...`)만 로드해 초기 페이로드를 최소화했습니다.
+- 본문 가독성을 위한 '리디바탕(`RIDIBatang.woff`)'을 `public/fonts/`에 내장해 오프라인 렌더링을 보장하며, UI 폰트는 `next/font/google`(`Inter`), 아이콘은 Material Symbols Outlined 29개 서브셋(`icon_names=...`)만 로드해 초기 페이로드를 최소화했습니다.
 - `SettingsModal`, `AboutModal`, `HistoryModal`은 `next/dynamic(..., { ssr: false })`로 코드 스플리팅하고, `tesseract.js`와 `lib/lemmatizer.ts`도 사용 시점 동적 `import`로 지연 로딩합니다.
 - `app/sw.ts`에서 정적 자산(CacheFirst 1년), Tesseract 엔진 CDN(CacheFirst 1년), 구글 폰트/외부 이미지(StaleWhileRevalidate 30일), HTML 문서 및 RSC 데이터(StaleWhileRevalidate) 등 규칙 기반 다단 캐시를 구성했습니다.
 
 ### 17. 개인정보처리방침 연동 및 캐시 리셋 파이프라인
-- 앱 안내 모달(`AboutModal.tsx`)에 현재 버전 배지(`v2.6.12.25`)와 하단 **개인정보처리방침** 링크(`https://landing-doohee2.vercel.app/privacy`)를 배치했습니다.
+- 앱 안내 모달(`AboutModal.tsx`)에 현재 버전 배지(`v2.6.12.28`)와 하단 **개인정보처리방침** 링크(`https://landing-doohee2.vercel.app/privacy`)를 배치했습니다.
 - 서비스 워커 캐시 꼬임이나 새 빌드 배포 시 사용자가 손쉽게 상태를 갱신할 수 있도록 **[최신 버전으로 업데이트 (캐시 초기화)]** 버튼을 제공하여 서비스 워커 등록 해제 및 `caches.delete()`를 전수 실행합니다.
 
 ---
@@ -237,6 +237,11 @@ npm run start
 ---
 
 ## 📜 주요 변경 및 릴리즈 이력 (Changelog & Evolution)
+
+- **v2.6.12.28 — 설정 화면 API 키 마스킹 및 보기 토글 추가**
+  - `SettingsModal`의 Google Cloud Vision API 키·Gemini API 키 입력란을 기본 마스킹(`type="password"`) 처리하고, 우측 보기/숨기기(`visibility` / `visibility_off`) 아이콘 토글 추가
+  - `app/layout.tsx` Material Symbols Outlined 서브셋에 `visibility`, `visibility_off` 아이콘 추가 (총 29개)
+  - 앱 버전(`v2.6.12.28`) 및 푸터 날짜(`2026.12.28. by doohee2`) 갱신
 
 - **v2.6.12.25 — 코드·문서 현행화 및 클라우드 개발환경 구성**
   - Antigravity 클라우드 환경 자동 설치 설정(`.agents/environment.json`) 추가
