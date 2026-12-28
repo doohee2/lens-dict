@@ -16,8 +16,10 @@ export default function SettingsModal({ onClose }: Props) {
   const [dictName, setDictName] = useState<string | null>(null);
   const [fallbackApiType, setFallbackApiType] = useState<'freedict' | 'wikipedia' | 'none'>('freedict');
   const [googleApiKey, setGoogleApiKey] = useState('');
+  const [showGoogleApiKey, setShowGoogleApiKey] = useState(false);
   const [useGoogleOCR, setUseGoogleOCR] = useState(false);
   const [geminiApiKey, setGeminiApiKey] = useState('');
+  const [showGeminiApiKey, setShowGeminiApiKey] = useState(false);
   const [useGeminiTranslate, setUseGeminiTranslate] = useState(false);
   const [startDictMode, setStartDictMode] = useState(false);
 
@@ -209,13 +211,29 @@ export default function SettingsModal({ onClose }: Props) {
               </div>
               <p className="text-[11px] text-on-surface-variant mt-0.5 mb-1">고성능 구글 OCR을 사용하기 위한 API 키를 입력하세요. 키는 로컬 기기에만 저장됩니다.</p>
             </div>
-            <input
-              type="text"
-              placeholder="API Key 입력 (선택사항)"
-              value={googleApiKey}
-              onChange={handleApiKeyChange}
-              className="w-full text-sm p-2 rounded-lg bg-surface-container border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary text-on-surface"
-            />
+            <div className="relative flex items-center">
+              <input
+                type={showGoogleApiKey ? 'text' : 'password'}
+                placeholder="API Key 입력 (선택사항)"
+                value={googleApiKey}
+                onChange={handleApiKeyChange}
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full text-sm pl-2.5 pr-10 py-2 rounded-lg bg-surface-container border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary text-on-surface"
+              />
+              <button
+                type="button"
+                onClick={() => setShowGoogleApiKey((prev) => !prev)}
+                aria-label={showGoogleApiKey ? '구글 Cloud Vision API 키 숨기기' : '구글 Cloud Vision API 키 보기'}
+                aria-pressed={showGoogleApiKey}
+                title={showGoogleApiKey ? '숨기기' : '보기'}
+                className="absolute right-2 p-1 rounded-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  {showGoogleApiKey ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
           </div>
 
           {/* 구글 번역 Gemini API 설정 */}
@@ -239,17 +257,33 @@ export default function SettingsModal({ onClose }: Props) {
               </div>
               <p className="text-[11px] text-on-surface-variant mt-0.5 mb-1">문장 번역을 위한 Gemini API 키를 입력하세요. (Gemini-flash-lite 모델 사용)</p>
             </div>
-            <input
-              type="text"
-              placeholder="Gemini API Key 입력 (선택사항)"
-              value={geminiApiKey}
-              onChange={(e) => {
-                const val = e.target.value;
-                setGeminiApiKey(val);
-                localStorage.setItem('lensDictGeminiApiKey', val);
-              }}
-              className="w-full text-sm p-2 rounded-lg bg-surface-container border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary text-on-surface"
-            />
+            <div className="relative flex items-center">
+              <input
+                type={showGeminiApiKey ? 'text' : 'password'}
+                placeholder="Gemini API Key 입력 (선택사항)"
+                value={geminiApiKey}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setGeminiApiKey(val);
+                  localStorage.setItem('lensDictGeminiApiKey', val);
+                }}
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full text-sm pl-2.5 pr-10 py-2 rounded-lg bg-surface-container border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary text-on-surface"
+              />
+              <button
+                type="button"
+                onClick={() => setShowGeminiApiKey((prev) => !prev)}
+                aria-label={showGeminiApiKey ? 'Gemini API 키 숨기기' : 'Gemini API 키 보기'}
+                aria-pressed={showGeminiApiKey}
+                title={showGeminiApiKey ? '숨기기' : '보기'}
+                className="absolute right-2 p-1 rounded-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  {showGeminiApiKey ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
           </div>
 
           {/* 오픈 검색 API 설정 */}
